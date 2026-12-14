@@ -650,7 +650,7 @@ impl HouseSpider {
             self.motive.move_cool -= delta_time;
             if self.motive.move_cool <= 0.01 {
                 self.motive.move_time = rng.random_range(3.0..10.0);
-                self.motive.speed = rng.random_range(-5.0..10.0); 
+                self.motive.speed = rng.random_range(0.0..10.0); 
                 self.motive.yaw_time = 0.1;
                 self.motive.delta_yaw = rng.random_range(-5.0..5.0);
             }
@@ -1107,7 +1107,7 @@ impl FalseWidow {
             self.motive.move_cool -= delta_time;
             if self.motive.move_cool <= 0.01 {
                 self.motive.move_time = rng.random_range(3.0..10.0);
-                self.motive.speed = rng.random_range(-5.0..10.0); 
+                self.motive.speed = rng.random_range(0.0..10.0); 
                 self.motive.yaw_time = 0.1;
                 self.motive.delta_yaw = rng.random_range(-5.0..5.0);
             }
