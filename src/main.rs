@@ -184,12 +184,8 @@ fn main() {
     let mut delta_time;
     let mut last_time = 0.0;
 
-    let mut cellar_spider = CellarSpider::new(-20.0, 0.0, 20.0);
-    let mut house_spider = HouseSpider::new(-20.0, 0.0, -20.0);
-    let mut false_widow = FalseWidow::new(0.0, 0.0, 0.0);
-    let mut house_centipede = HouseCentipede::new(-30.0, 0.0, 0.0);
-    let mut harvestman = Harvestman::new(20.0, 0.0, 20.0);
-    let mut crane_fly = CraneFly::new(20.0, 0.0, -20.0);
+    
+    let mut false_widows: [FalseWidow; 1000] = std::array::from_fn(|i| FalseWidow::new(0.0, 0.0, 0.0));
 
     while !window.should_close() {
         unsafe {
@@ -216,31 +212,13 @@ fn main() {
 
         let current_time: f32 = glfw.get_time() as f32;
         delta_time = current_time - last_time;
-        last_time = current_time;
+        last_time = current_time; 
 
-        cellar_spider.behave(delta_time);
-        cellar_spider.update(delta_time);
-        cellar_spider.draw(model_loc); 
-
-        house_spider.behave(delta_time);
-        house_spider.update(delta_time);
-        house_spider.draw(model_loc);
-
-        false_widow.behave(delta_time);
-        false_widow.update(delta_time);
-        false_widow.draw(model_loc);
-
-        house_centipede.behave(delta_time);
-        house_centipede.update(delta_time);
-        house_centipede.draw(model_loc);
-
-        harvestman.behave(delta_time);
-        harvestman.update(delta_time);
-        harvestman.draw(model_loc);
-
-        crane_fly.behave(delta_time);
-        crane_fly.update(delta_time);
-        crane_fly.draw(model_loc);
+        for mut spider in &mut false_widows {
+            spider.behave(delta_time);
+            spider.update(delta_time);
+            spider.draw(model_loc);
+        }
 
         window.swap_buffers();
         glfw.poll_events();
