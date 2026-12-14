@@ -193,7 +193,7 @@ fn main() {
 
     while !window.should_close() {
         unsafe {
-            gl::ClearColor(0.133 ,0.141, 0.212, 1.0);
+            gl::ClearColor(0.133 ,0.212, 0.212, 1.0);
             gl::Clear(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
             gl::UseProgram(shader_program);
         }
