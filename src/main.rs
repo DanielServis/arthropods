@@ -1,4 +1,4 @@
-use std::{fs, mem, ptr};
+use std::{fs, mem, ptr, thread::{self, Thread}, time::{Duration, Instant}};
 use glfw::Context;
 use gl::types::*;
 use glam::{Vec3, Mat4};
@@ -172,6 +172,9 @@ fn main() {
         };
     }
 
+    let time_value = glfw.get_time();
+    let time_name = CString::new("time").unwrap();
+    let time_loc: GLint = unsafe { gl::GetUniformLocation(shader_program, time_name.as_ptr()) };
     let model_name = CString::new("model").unwrap();
     let model_loc: GLint = unsafe { gl::GetUniformLocation(shader_program, model_name.as_ptr()) };
     let view_name = CString::new("view").unwrap();
@@ -184,8 +187,13 @@ fn main() {
     let mut delta_time;
     let mut last_time = 0.0;
 
-    
-    let mut false_widows: [FalseWidow; 1000] = std::array::from_fn(|i| FalseWidow::new(0.0, 0.0, 0.0));
+    let mut false_widows: [FalseWidow; 1000] = std::array::from_fn(|i| FalseWidow::new(0.0, 0.0, 0.0)); 
+
+    let chunk_size = false_widows.len().div_ceil(16);
+
+    let mut num = 0;
+    let mut draw_time = Duration::ZERO;
+    let mut thread_time = Duration::ZERO;
 
     while !window.should_close() {
         unsafe {
@@ -201,11 +209,12 @@ fn main() {
         let far = 1000.0_f32;
 
         let view = Mat4::from_rotation_x(45.0_f32.to_radians())
-            * Mat4::from_translation(Vec3::new(0.0, -75.0, -87.5));
+            * Mat4::from_translation(Vec3::new(0.0, -150.0, -175.0));
 
         let projection = glam::camera::rh::proj::opengl::perspective(fov, aspect, near, far);
 
         unsafe {
+            gl::Uniform1f(time_loc, time_value as f32);
             gl::UniformMatrix4fv(view_loc, 1, gl::FALSE, view.to_cols_array().as_ptr());
             gl::UniformMatrix4fv(projection_loc, 1, gl::FALSE, projection.to_cols_array().as_ptr());
         }
@@ -214,10 +223,40 @@ fn main() {
         delta_time = current_time - last_time;
         last_time = current_time; 
 
-        for mut spider in &mut false_widows {
+        let t0 = Instant::now();
+
+        thread::scope(|s| {
+            for chunk in false_widows.chunks_mut(chunk_size) {
+                s.spawn(move || {
+                    for spider in chunk {
+                        spider.behave(delta_time);
+                        spider.update(delta_time);
+                    }
+                });
+            }
+        });
+
+        /*for spider in &mut false_widows {
             spider.behave(delta_time);
             spider.update(delta_time);
+        }*/
+
+        thread_time += t0.elapsed();
+
+        let t1 = Instant::now();
+
+        for spider in &mut false_widows {
+            //spider.behave(delta_time);
+            //spider.update(delta_time);
             spider.draw(model_loc);
+        }
+
+        draw_time += t1.elapsed();
+
+        num += 1;
+
+        if num == 500 {
+            println!("update {:?}  draw {:?}", thread_time, draw_time);
         }
 
         window.swap_buffers();
